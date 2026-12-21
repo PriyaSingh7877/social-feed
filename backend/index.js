@@ -191,6 +191,27 @@ app.post('/api/posts/:id/comments', auth, async (req, res) => {
   }
 })
 
+// Delete own post
+app.delete('/api/posts/:id', auth, async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ message: 'Invalid post id' })
+    }
+    const post = await Post.findById(req.params.id)
+    if (!post) {
+      return res.status(404).json({ message: 'Post not found' })
+    }
+    if (String(post.author) !== String(req.user._id)) {
+      return res.status(403).json({ message: 'You can delete only your own posts' })
+    }
+    await post.deleteOne()
+    res.json({ message: 'Post deleted' })
+  } catch (err) {
+    console.log(err.message)
+    res.status(500).json({ message: 'Server error' })
+  }
+})
+
 mongoose
   .connect(process.env.MONGO_URI)
   .then(() => {

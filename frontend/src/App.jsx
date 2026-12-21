@@ -114,6 +114,15 @@ function App() {
     }
   }
 
+  const deletePost = async (id) => {
+    try {
+      await request(`/posts/${id}`, { method: 'DELETE' })
+      setPosts(posts.filter((p) => p._id !== id))
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
   return (
     <Box sx={{ minHeight: '100vh', bgcolor: '#f4f6f8' }}>
       <AppBar position="static">
@@ -189,11 +198,18 @@ function App() {
                         {new Date(p.createdAt).toLocaleString()}
                       </Typography>
                     </Box>
+                    {user && p.author === user.id && (
+                      <Button size="small" color="error" sx={{ ml: 'auto' }}
+                        onClick={() => deletePost(p._id)}>
+                        Delete
+                      </Button>
+                    )}
                   </Stack>
 
                   {p.text && <Typography sx={{ mb: 1 }}>{p.text}</Typography>}
                   {p.image && (
                     <Box component="img" src={p.image} alt=""
+                      onError={(e) => { e.target.style.display = 'none' }}
                       sx={{ width: '100%', borderRadius: 2, mb: 1 }} />
                   )}
 
